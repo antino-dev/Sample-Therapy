@@ -32,10 +32,6 @@ svg { flex-shrink: 0; }
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 46px; padding: 0 22px; border-radius: 999px; font-size: 15px; font-weight: 600; transition: background .15s, border-color .15s; }
 .btn-primary { background: var(--accent); color: #FFFFFF; }
 .btn-primary:hover { background: var(--accent-hover); }
-.btn-outline { border: 1px solid var(--border); color: var(--ink); background: var(--paper); }
-.btn-outline:hover { border-color: var(--ink); }
-.btn-ghost { color: var(--accent); }
-.btn-ghost:hover { background: var(--accent-tint); }
 .btn-block { width: 100%; }
 .btn:focus-visible, .slot:focus-visible, .login:focus-visible, .back-link:focus-visible, select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .fine { font-size: 12px; color: var(--faint); line-height: 1.5; }
@@ -139,7 +135,6 @@ svg { flex-shrink: 0; }
 .stage { position: relative; height: clamp(460px, calc(100vh - 290px), 680px); background: #E9E6E0; }
 .stage iframe { display: block; width: 100%; height: 100%; border: 0; }
 .stage-msg { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 24px; text-align: center; color: var(--muted); font-size: 14.5px; }
-.stage-msg-title { font-family: var(--serif); font-size: 24px; color: var(--ink); }
 .session-side { display: flex; flex-direction: column; gap: 18px; }
 .mini { display: flex; align-items: center; gap: 12px; }
 .mini img { width: 56px; height: 56px; border-radius: 50%; object-fit: cover; object-position: center 25%; background: var(--surface); }
@@ -151,7 +146,6 @@ svg { flex-shrink: 0; }
 .prompts { list-style: none; display: flex; flex-direction: column; gap: 8px; }
 .prompts li { font-size: 14px; padding: 10px 14px; border: 1px solid var(--border); border-radius: var(--radius-sm); color: var(--body); }
 .side-end { border: 1px solid var(--accent-line); background: var(--accent-tint); border-radius: var(--radius); padding: 18px; display: flex; flex-direction: column; gap: 10px; }
-.side-end .side-title { color: var(--accent); margin-bottom: 0; }
 .side-end p { font-size: 14px; }
 
 /* Narrow screens */

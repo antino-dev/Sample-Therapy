@@ -37,7 +37,6 @@
   const I = {
     logo: '<svg width="28" height="28" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="var(--accent)"/><path d="M9 23c0-8 6-13 15-13 0 8-6 13-15 13z" fill="#F4EFE6"/><path d="M9.5 22.5L18 14" stroke="var(--accent)" stroke-width="1.5" stroke-linecap="round"/></svg>',
     video: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 7l-7 5 7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>',
-    check: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>',
     sparkle: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg>',
     back: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>',
     user: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg>',
@@ -152,17 +151,14 @@
           <div><p class="mini-name">${esc(t.name)}</p><p class="mini-sub">${esc(SHARED.credentials)} · <span class="ai-pill">AI digital human</span></p></div>
         </div>
         <p class="disclosure">This is an AI representation of ${esc(n)}, not ${esc(n)} in person. ${esc(n)} created and reviewed it to give you a brief demonstration of ${esc(n)}’s approach and communication style. It can’t provide therapy or clinical advice, and this conversation isn’t shared with ${esc(n)}.</p>
-        <div id="sidePrompts">
+        <div>
           <h2 class="side-title">Things you could ask</h2>
           ${list(SHARED.dhQuestions, 'prompts')}
         </div>
-        <div id="sideEnd" class="side-end" hidden>
-          <h2 class="side-title">${I.check} Your sample session has ended</h2>
-          <p>Thanks for trying a conversation with ${esc(n)}’s digital human. If it felt like a good fit, you can book a ${SHARED.sessionMinutes}-minute session with ${esc(n)}.</p>
+        <div class="side-end">
+          <p>If this feels like a good fit, you can book a ${SHARED.sessionMinutes}-minute session with ${esc(n)}.</p>
           <button type="button" class="btn btn-primary btn-block" data-action="book-from-session">Book a session with ${esc(n)}</button>
-          <button type="button" class="btn btn-ghost btn-block" data-action="back">Back to profile</button>
         </div>
-        <button type="button" class="btn btn-outline btn-block" id="endBtn" data-action="end">End sample session</button>
         <p class="fine">If you’re in crisis, call or text 988 or dial 911.</p>
       </aside>
     </div>
@@ -217,8 +213,6 @@
   }
 
   /* ---------- Digital human session (DH=1 only) ---------- */
-  let timerId = null, endedState = null;
-
   function buildDhUrl() {
     const apiKey = (getParam('APIkey') || '').trim();
     if (!t.dhPersona) { console.error('Digital Human: no persona configured for ' + therapistId); return null; }
@@ -237,15 +231,11 @@
   function setStatus(state, text) { $('dhStatus').dataset.state = state; $('dhStatusText').textContent = text; }
 
   function startSession() {
-    stopSession();
-    endedState = null;
-    $('sidePrompts').hidden = false; $('sideEnd').hidden = true; $('endBtn').hidden = false;
     const stage = $('dhStage'); stage.innerHTML = '';
     const src = buildDhUrl();
     if (!src) {
       setStatus('error', 'Unavailable');
       stage.innerHTML = '<p class="stage-msg">The digital human is not available right now. Please try again later.</p>';
-      $('endBtn').hidden = true;
       return;
     }
     setStatus('connecting', 'Connecting…');
@@ -254,36 +244,15 @@
     f.title = 'Digital human of ' + t.name;
     f.allow = 'camera; microphone; autoplay; fullscreen';
     f.allowFullscreen = true;
-    f.addEventListener('load', () => { if (!endedState && timerId === null) startTimer(); }, { once: true });
+    f.addEventListener('load', () => setStatus('live', 'Live'), { once: true });
     f.src = src;
     stage.appendChild(f);
     emit('dh_open');
   }
 
-  // No visible countdown: the closing panel simply appears after sessionSeconds.
-  function startTimer() {
-    setStatus('live', 'Live');
-    timerId = setTimeout(() => { timerId = null; finishSession('timeup'); }, DH_SERVICE.sessionSeconds * 1000);
-  }
-
-  // timeup: the service ends the conversation itself, so the stream is left in place.
-  // user: the participant ended early, so the embed is unloaded (closes microphone/camera).
-  function finishSession(reason) {
-    if (endedState) return;
-    endedState = reason;
-    if (timerId !== null) { clearTimeout(timerId); timerId = null; }
-    setStatus('ended', 'Session ended');
-    if (reason === 'user') {
-      $('dhStage').innerHTML = '<div class="stage-msg"><p class="stage-msg-title">Sample session ended</p><p>Thanks for talking with ' + esc(n) + '’s digital human.</p></div>';
-    }
-    $('sidePrompts').hidden = true; $('sideEnd').hidden = false; $('endBtn').hidden = true;
-    emit('dh_end', { reason });
-  }
-
-  function stopSession() {
-    if (timerId !== null) { clearTimeout(timerId); timerId = null; }
-    const stage = $('dhStage'); if (stage) stage.innerHTML = '';
-  }
+  // The session's length is controlled by the DH service. Leaving the view unloads the embed
+  // (closes microphone/camera).
+  function stopSession() { $('dhStage').innerHTML = ''; }
 
   /* ---------- Views (profile <-> #session) ---------- */
   let current = null;
@@ -296,7 +265,7 @@
     document.querySelector('.mobile-bar').hidden = view !== 'profile';
     if (dhEnabled) $('sessionView').hidden = view !== 'session';
     if (view === 'session') startSession();
-    else if (leaving === 'session') { if (!endedState) emit('dh_leave'); stopSession(); }
+    else if (leaving === 'session') { emit('dh_leave'); stopSession(); }
     window.scrollTo(0, 0);
   }
   function route() { showView(location.hash === '#session' ? 'session' : 'profile'); }
@@ -312,7 +281,6 @@
     if (action === 'noop' || action === 'home') { e.preventDefault(); return; }
     if (action === 'open-dh') navigate('session');
     else if (action === 'back') navigate('profile');
-    else if (action === 'end') finishSession('user');
     else if (action === 'book') book('profile');
     else if (action === 'book-from-session') { navigate('profile'); book('session'); }
     else if (action === 'scroll-book') $('booking').scrollIntoView({ behavior: 'smooth', block: 'center' });
