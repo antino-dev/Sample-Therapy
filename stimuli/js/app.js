@@ -142,7 +142,7 @@
       <section class="stage-card" aria-label="Digital human">
         <div class="stage-bar">
           <span class="status" id="dhStatus"><i></i><span id="dhStatusText">Connecting…</span></span>
-          <span class="timer" aria-live="off"><span class="timer-label">Sample session</span> <span id="dhTimer">${Math.floor(DH_SERVICE.sessionSeconds / 60)}:${String(DH_SERVICE.sessionSeconds % 60).padStart(2, '0')}</span></span>
+          <span class="stage-tag">Sample conversation</span>
         </div>
         <div class="stage" id="dhStage"></div>
       </section>
@@ -235,13 +235,11 @@
   }
 
   function setStatus(state, text) { $('dhStatus').dataset.state = state; $('dhStatusText').textContent = text; }
-  const fmtTime = s => Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
 
   function startSession() {
     stopSession();
     endedState = null;
     $('sidePrompts').hidden = false; $('sideEnd').hidden = true; $('endBtn').hidden = false;
-    $('dhTimer').textContent = fmtTime(DH_SERVICE.sessionSeconds);
     const stage = $('dhStage'); stage.innerHTML = '';
     const src = buildDhUrl();
     if (!src) {
@@ -262,14 +260,10 @@
     emit('dh_open');
   }
 
+  // No visible countdown: the closing panel simply appears after sessionSeconds.
   function startTimer() {
     setStatus('live', 'Live');
-    let left = DH_SERVICE.sessionSeconds;
-    timerId = setInterval(() => {
-      left -= 1;
-      $('dhTimer').textContent = fmtTime(Math.max(left, 0));
-      if (left <= 0) { clearInterval(timerId); timerId = null; finishSession('timeup'); }
-    }, 1000);
+    timerId = setTimeout(() => { timerId = null; finishSession('timeup'); }, DH_SERVICE.sessionSeconds * 1000);
   }
 
   // timeup: the service ends the conversation itself, so the stream is left in place.
@@ -277,7 +271,7 @@
   function finishSession(reason) {
     if (endedState) return;
     endedState = reason;
-    if (timerId !== null) { clearInterval(timerId); timerId = null; }
+    if (timerId !== null) { clearTimeout(timerId); timerId = null; }
     setStatus('ended', 'Session ended');
     if (reason === 'user') {
       $('dhStage').innerHTML = '<div class="stage-msg"><p class="stage-msg-title">Sample session ended</p><p>Thanks for talking with ' + esc(n) + '’s digital human.</p></div>';
@@ -287,7 +281,7 @@
   }
 
   function stopSession() {
-    if (timerId !== null) { clearInterval(timerId); timerId = null; }
+    if (timerId !== null) { clearTimeout(timerId); timerId = null; }
     const stage = $('dhStage'); if (stage) stage.innerHTML = '';
   }
 

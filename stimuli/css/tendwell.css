@@ -135,8 +135,7 @@ svg { flex-shrink: 0; }
 .status[data-state="live"] i { background: #2F9E6B; box-shadow: 0 0 0 4px rgba(47, 158, 107, .18); }
 .status[data-state="connecting"] i { background: #D6A23A; }
 .status[data-state="error"] i { background: #B5533A; }
-.timer { color: var(--muted); font-variant-numeric: tabular-nums; }
-.timer #dhTimer { font-weight: 600; color: var(--ink); margin-left: 4px; }
+.stage-tag { color: var(--muted); }
 .stage { position: relative; height: clamp(460px, calc(100vh - 290px), 680px); background: #E9E6E0; }
 .stage iframe { display: block; width: 100%; height: 100%; border: 0; }
 .stage-msg { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 24px; text-align: center; color: var(--muted); font-size: 14.5px; }

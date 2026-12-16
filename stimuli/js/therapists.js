@@ -27,7 +27,7 @@ window.TENDWELL = {
   /* Digital Human service (DH=1). The service authenticates via its api_key URL parameter.
      The key is never stored here: it comes from this page's ?APIkey= parameter (set by Qualtrics).
      FORWARD lists parameters copied unchanged from this page's URL to the DH URL.
-     The ~3-minute limit is enforced by the DH service; sessionSeconds only drives the on-page countdown. */
+     The ~3-minute limit is enforced by the DH service; sessionSeconds only sets when the page shows its closing panel (no visible countdown). */
   DH: {
     base: 'https://dh-embed-fswov.ondigitalocean.app/embed',
     forward: ['meta_participant_id', 'conversational_context'],
